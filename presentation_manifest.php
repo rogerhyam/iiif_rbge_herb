@@ -54,7 +54,7 @@ $out->thumbnail[] = new stdClass();
 // there is always and image with the filename of the barcode, there may be others as well.
 // this can be used for the thumbnail
 $props = get_image_properties($barcode);
-$out->thumbnail[0]->id = $base_url . $barcode . '/full/' . $props['zoomify_layers'][1]['width'] . ',/0/default.jpg';
+$out->thumbnail[0]->id = $base_url . $barcode . '/full/' . $props['zoomify_layers'][0]['width'] . ',/0/default.jpg';
 $out->thumbnail[0]->type = "Image";
 $out->thumbnail[0]->service = array();
 $out->thumbnail[0]->service[0] = new stdClass();

@@ -54,7 +54,7 @@ $out->thumbnail[] = new stdClass();
 // there is always and image with the filename of the barcode, there may be others as well.
 // this can be used for the thumbnail
 $props = get_image_properties($barcode);
-$out->thumbnail[0]->id = $base_url . $barcode . '/full/' . $props['zoomify_layers'][0]['width'] . ',/0/default.jpg';
+$out->thumbnail[0]->id = $base_url . $barcode . '/full/' . $props['zoomify_layers'][0]['width'] . ',' . $props['zoomify_layers'][0]['height'] . '/0/default.jpg';
 $out->thumbnail[0]->type = "Image";
 $out->thumbnail[0]->service = array();
 $out->thumbnail[0]->service[0] = new stdClass();
@@ -156,9 +156,8 @@ foreach($specimen->image_filename_nis as $file){
 	$image_anno_page->id = $base_url . $image . "#annotation_page";
 	$image_anno_page->type = "AnnotationPage";
 
-	// thumbnail for the canvas
 	$thumbnail = new stdClass();
-	$thumbnail->id = $base_url . $image . '/full/' . $props['zoomify_layers'][1]['width'] . ','.  $props['zoomify_layers'][1]['height']  .'/0/default.jpg';
+	$thumbnail->id = $base_url . $image . '/full/' . $props['zoomify_layers'][0]['width'] . ','.  $props['zoomify_layers'][0]['height']  .'/0/default.jpg';
 	$thumbnail->type = "Image";
 	$thumbnail->service = array();
 	$thumbnail->service[0] = new stdClass();

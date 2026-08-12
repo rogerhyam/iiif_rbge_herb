@@ -15,32 +15,38 @@ list($size_w, $size_h) = $size;
 // We are either asked for an x/y/w/h region or possibly 'full'
 if($_GET['region'] == 'full'){
 	
-	// if it is full then we only support returning images of sizes that match the 
-	// sizes of complete layers in the zoomify stack.
-	for ($i=0; $i < count($image_props['zoomify_layers']); $i++) { 
-		$zlayer = $image_props['zoomify_layers'][$i];
-		//print_r($zlayer);
-		if($zlayer['width'] == $size_w && $zlayer['height'] == $size_h){
-			return_full_image($barcode, $i, $image_props);
-			exit();
+	// if it is full then we only support returning images of 2 sizes
+	// small = tile 0 of the stack
+	// big = the stored jpg
+
+	// get the top layer and return that tile if they are 
+	// asking for the right size.
+	$zlayer = $image_props['zoomify_layers'][0];
+	if(
+		($zlayer['width'] == $size_w && $zlayer['height'] == $size_h) // size of the small specified file
+		|| 
+		($size_w == 100 && !$size_h) // default 100 px small (they get the standard small size)
+		){
+		return_full_image($barcode, 'small', $image_props);
+	}elseif(
+		($image_props['static_images'][0]->image_pixel_width_i == $size_w && $image_props['static_images'][0]->image_pixel_height_i == $size_h) // they ask for the largest size
+		|| 
+		($size_w == 1600 && !$size_h) // default large (they get the standard large one stored)
+		){
+		return_full_image($barcode, 'big', $image_props);
+	}else{
+		// got to here so they are not asking for a image size we understand.
+		if(!headers_sent()){
+			http_response_code(400);
+			echo "Sorry: We can only handle full image requests of specific sizes for this resource:";
+			echo "<ul>";
+			echo "<li>{$zlayer['width']},{$zlayer['height']} (Shorthand: 100,)</li>";
+			echo "<li>{$image_props['static_images'][0]->image_pixel_width_i},{$image_props['static_images'][0]->image_pixel_height_i} (Shorthand: 1600,)</li>";
+			echo "</ul>";
 		}
 	}
 	
-	// plus lets do some common thumbnails because these are often hard coded in viewers?
-	// plus it makes it easy to give thumbnails without knowing image details.
-	if(!$size_h){
-		return_thumbnail($barcode, $size_w, 'width', $image_props);
-	}
-	
-	if(!$size_w){
-		return_thumbnail($barcode, $size_h, 'height', $image_props);
-	}
-	
-	// got to here so they are not asking for a image size we understand.
-	if(!headers_sent()){
-		http_response_code(400);
-		echo "Sorry: Can only handle full image requests of specific size.";
-	}
+
 	
 	exit;
 	
@@ -103,75 +109,24 @@ function get_closest($search, $arr) {
 }
 
 
-function return_thumbnail($barcode, $size, $dimension, $image_props){
-	
+function return_full_image($barcode, $size, $image_props){
+
 	global $image_url;
 
-	
-	// check if we have a cached version of the thumbnail
-	$thumb_cached_path = 'cache/' . $barcode . '-thumb-' . $dimension . '-'. $size . '.jpg';
-	if(file_exists($thumb_cached_path)){
-		header("Content-Type: image/jpeg");
-		readfile($thumb_cached_path);
-		exit;
-	}
-	
-	$layers = $image_props['zoomify_layers'];
-	$level = -1;
-	for ($i=0; $i < count($layers); $i++) { 
-		if($layers[$i][$dimension] >= $size){
-			$level = $i;
-			break;
-		}
-	}
+	if($size == 'small'){
+		// for small images we return the 
+		// tile 0 ownly
+		$layers = $image_props['zoomify_layers'];
+		$layer = $layers[0];
+		$uri = "$image_url/TileGroup0/0-0-0.jpg";
 
-	if($level == -1){
-		http_response_code(400);
-		echo "Sorry: Can only handle full image requests of specific size. Not width $width";
-		exit;
-	}
-	
-	// load the full image 
-	$full_cached_path = 'cache/' . $barcode . '-' . $level . '.jpg';
-	if(file_exists($full_cached_path)){
-		$image = new Imagick($full_cached_path);
 	}else{
-		$image  = get_full_image($level, $image_props);
-		$image->writeImage($full_cached_path);
+		// we return the big image we have stored
+		$uri = $image_props['static_images'][0]->url_ni;
 	}
-	
-	if($dimension == 'width'){
-		$image->scaleImage($size, 0, false);
-	}else{
-		$image->scaleImage(0, $size, false);
-	}
-	
-	$image->writeImage($thumb_cached_path);
-	
-	header('Content-Type: image/jpeg');
-	echo $image;
-	
-
-}
-
-
-function return_full_image($barcode, $level, $image_props){
-		
-	// check if we have it cached before we do anything else
-	$cached_path = 'cache/' . $barcode . '-' . $level . '.jpg';
-	if(file_exists($cached_path)){
-		header("Content-Type: image/jpeg");
-		readfile($cached_path);
-		exit;
-	}
-
-	$combined = get_full_image($level, $image_props);
-	
-	// cache it so we don't have to create it again
-	$combined->writeImage($cached_path);
 
 	header('Content-Type: image/jpeg');
-	echo $combined;
+	readfile($uri);
 	
 }
 
@@ -179,7 +134,16 @@ function get_full_image($level, $image_props){
 	
 	global $image_url;
 	
+	/*
+		We now only return two sizes of full impage
+		- level 0 (the top most tile of the tile stack)
+		- maximum (the stored jpeg)
+
+	*/
+
 	$layers = $image_props['zoomify_layers'];
+
+
 
 	$layer = $layers[$level];
 
@@ -189,8 +153,8 @@ function get_full_image($level, $image_props){
 		$row = new Imagick();
 	
 		for ($j=0; $j < $layer['cols']; $j++) {		
-			$tile_group = get_tile_group($layers, $level, $j, $i);
-			$uri = "$image_url/TileGroup$tile_group/$level-$j-$i.jpg";
+			//$tile_group = get_tile_group($layers, $level, $j, $i);
+			$uri = "$image_url/TileGroup0/$level-$j-$i.jpg";
 			try{
 				$row->addImage(new Imagick($uri));
 			}catch(Exception $e){

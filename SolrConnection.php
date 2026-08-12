@@ -37,7 +37,7 @@ class SolrConnection
 		
 		$json = json_encode($q);
 
-		$ch = curl_init( SOLR_QUERY_URI . 'query' );
+		$ch = curl_init( SOLR_QUERY_URI);
 		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
 		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
@@ -45,9 +45,9 @@ class SolrConnection
 		    'Content-Length: ' . strlen($json))
 		);
 		// Send request.
+
 		$result = curl_exec($ch);
 		curl_close($ch);
-		
 		return json_decode($result);
 		
 	}

@@ -139,7 +139,6 @@ function get_image_properties($barcode, $index = 0){
 	$out['height'] = (int)$xml['HEIGHT'];
 	$out['number_tiles'] = (int)$xml['NUMTILES'];
 		
-	
 	$largest = $out['width'] > $out['height'] ? $out['width'] : $out['height'];
 	$out['largest_dimension'] = $largest;
 		
@@ -175,6 +174,24 @@ function get_image_properties($barcode, $index = 0){
 	}
 	
 	$out['zoomify_layers'] = array_reverse($zlayers);
+
+	// we provide the size of the static jpeg image that is 
+	// held on file so that we can stream that as the only
+	// full scale image
+	$solr = new SolrConnection();
+	$response = $solr->query_object(
+		(object)array(
+			'query' => "barcode_s:" . $barcode,
+			'filter' => array(
+				"record_type_s:staticimage"
+			),
+			'sort' => 'filename_t ASC'
+		)
+	);
+	
+	if(isset($response->response->docs) && $response->response->docs){
+		$out['static_images'] = $response->response->docs;
+	}
 
 	return $out;
 }

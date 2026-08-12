@@ -28,6 +28,27 @@ $out->tiles = array($tiles);
 
 $out->sizes = array();
 
+// small is the size of the zero tile
+if($props['zoomify_layers']){
+	$out->sizes[] = (object)array(
+		'width' => $props['zoomify_layers'][0]['width'],
+		'height' => $props['zoomify_layers'][0]['height']
+	);
+}
+
+// large is the size of the static image
+if($props['static_images']){
+	$out->sizes[] = (object)array(
+		'width' => $props['static_images'][0]->image_pixel_width_i,
+		'height' => $props['static_images'][0]->image_pixel_height_i
+	);
+}
+
+/*
+
+We only provide a single size of full image now
+so that we can make use of static images we have available
+
 foreach($props['zoomify_layers'] as $layer){
 	$size = new stdClass();
 	$size->width = $layer["width"];
@@ -35,6 +56,11 @@ foreach($props['zoomify_layers'] as $layer){
 	$out->sizes[] = $size;
 	
 }
+
+*/
+
+
+
 
 //print_r($out);
 $json = json_encode( $out, JSON_PRETTY_PRINT + JSON_UNESCAPED_SLASHES );

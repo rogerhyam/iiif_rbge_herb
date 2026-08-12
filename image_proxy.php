@@ -26,6 +26,8 @@ if($_GET['region'] == 'full'){
 		($zlayer['width'] == $size_w && $zlayer['height'] == $size_h) // size of the small specified file
 		|| 
 		($size_w == 100 && !$size_h) // default 100 px small (they get the standard small size)
+		|| 
+		($size_w == 300 && !$size_h) // default 300 px small for GBIF?
 		){
 		return_full_image($barcode, 'small', $image_props);
 	}elseif(

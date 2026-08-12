@@ -158,7 +158,7 @@ foreach($specimen->image_filename_nis as $file){
 
 	// thumbnail for the canvas
 	$thumbnail = new stdClass();
-	$thumbnail->id = $base_url . $image . '/full/' . $props['zoomify_layers'][1]['width'] . ',/0/default.jpg';
+	$thumbnail->id = $base_url . $image . '/full/' . $props['zoomify_layers'][1]['width'] . ','.  $props['zoomify_layers'][1]['height']  .'/0/default.jpg';
 	$thumbnail->type = "Image";
 	$thumbnail->service = array();
 	$thumbnail->service[0] = new stdClass();

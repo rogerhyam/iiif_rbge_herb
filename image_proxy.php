@@ -100,7 +100,7 @@ $opts = array(
 		)
 );
 header('Content-Type: image/jpeg');
-readfile($uri, false, stream_context_create($opts));
+readfile($url, false, stream_context_create($opts));
 
 /* ------------------------------------ */
 

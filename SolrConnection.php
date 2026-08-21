@@ -24,7 +24,9 @@ class SolrConnection
 	    $uri = SOLR_QUERY_URI . '?q=' . urlencode($query) . '&rows=1000';
 		
 	    $ch = curl_init( $uri );
-	    curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+	    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
     
 	    // Send request.
 	    $result = curl_exec($ch);
@@ -39,6 +41,8 @@ class SolrConnection
 
 		$ch = curl_init( SOLR_QUERY_URI);
 		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
 		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
 		    'Content-Type: application/json',

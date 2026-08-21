@@ -119,6 +119,8 @@ function get_image_properties($barcode, $index = 0){
 	$handle = curl_init();
 	curl_setopt($handle, CURLOPT_URL, $uri);
 	curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
+	curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 0);
+	curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, 0);
 	$data = curl_exec($handle);
 	curl_close($handle);
 

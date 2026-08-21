@@ -94,9 +94,13 @@ $url = "$image_url/TileGroup$tile_group/$zoomify_layer-$zoomify_col-$zoomify_row
 //echo $url;
 //exit;
 
+$opts = array(
+		'ssl' => array(
+			'verify_peer'   => false
+		)
+);
 header('Content-Type: image/jpeg');
-readfile($url);
-
+readfile($uri, false, stream_context_create($opts));
 
 /* ------------------------------------ */
 
@@ -127,8 +131,14 @@ function return_full_image($barcode, $size, $image_props){
 		$uri = $image_props['static_images'][0]->url_ni;
 	}
 
+	// we need a stream context the ignores the certificates
+	$opts = array(
+		    'ssl' => array(
+        		'verify_peer'   => false
+			)
+    );
 	header('Content-Type: image/jpeg');
-	readfile($uri);
+	readfile($uri, false, stream_context_create($opts));
 	
 }
 

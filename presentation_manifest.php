@@ -161,7 +161,7 @@ foreach($specimen->image_filename_nis as $file){
 	$thumbnail->type = "Image";
 	$thumbnail->service = array();
 	$thumbnail->service[0] = new stdClass();
-	$thumbnail->service[0]->id = $base_url . $barcode;
+	$thumbnail->service[0]->id = $base_url . $image;
 	$thumbnail->service[0]->type = "ImageService3";
 	$thumbnail->service[0]->profile = "level0";
 	$canvas->thumbnail[] = $thumbnail;
